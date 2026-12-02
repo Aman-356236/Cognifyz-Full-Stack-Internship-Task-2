@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectSpace | Student Contact Portal</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="form-card">
+            <div class="header">
+                <h1>ConnectSpace</h1>
+                <p>Student Contact & Collaboration Portal</p>
+            </div>
+
+            <div class="intro">
+                <h2>Get in Touch</h2>
+                <p>Fill out the form below and we'll get back to you.</p>
+            </div>
+
+            <% if (errors && errors.length > 0) { %>
+                <div class="error-box">
+                    <strong>Please correct these errors:</strong>
+                    <ul>
+                        <% errors.forEach(error => { %>
+                            <li><%= error %></li>
+                        <% }) %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <form id="contactForm" action="/submit" method="POST" onsubmit="return validateForm()">
+
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        name="fullName"
+                        placeholder="Enter your full name"
+                        value="<%= formData.fullName || '' %>"
+                        maxlength="50"
+                        required
+                        oninput="validateName()"
+                    >
+                    <small id="nameError" class="field-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="example@email.com"
+                        value="<%= formData.email || '' %>"
+                        required
+                        oninput="validateEmail()"
+                    >
+                    <small id="emailError" class="field-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="10-digit phone number"
+                        value="<%= formData.phone || '' %>"
+                        maxlength="10"
+                        required
+                        oninput="validatePhone()"
+                    >
+                    <small id="phoneError" class="field-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Select Subject *</label>
+                    <select id="subject" name="subject" required>
+                        <option value="">-- Choose a subject --</option>
+                        <% const subjects = ["General Inquiry", "Technical Support", "Internship", "Project Collaboration"]; %>
+                        <% subjects.forEach(item => { %>
+                            <option value="<%= item %>" <%= formData.subject === item ? "selected" : "" %>>
+                                <%= item %>
+                            </option>
+                        <% }) %>
+                    </select>
+                    <small id="subjectError" class="field-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Your Message *</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="5"
+                        maxlength="500"
+                        placeholder="Write your message (10-500 characters)"
+                        required
+                        oninput="updateCharacterCount(); validateMessage()"
+                    ><%= formData.message || '' %></textarea>
+                    <div class="character-info">
+                        <small id="messageError" class="field-error"></small>
+                        <small id="charCount">0 / 500 characters</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Preferred Contact Method *</label>
+                    <div class="choice-group">
+                        <label>
+                            <input type="radio" name="contactMethod" value="Email"
+                                <%= formData.contactMethod === "Email" ? "checked" : "" %>>
+                            Email
+                        </label>
+                        <label>
+                            <input type="radio" name="contactMethod" value="Phone"
+                                <%= formData.contactMethod === "Phone" ? "checked" : "" %>>
+                            Phone
+                        </label>
+                    </div>
+                    <small id="contactError" class="field-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label>Skills / Areas of Interest *</label>
+                    <div class="choice-group skills-group">
+                        <% const skillOptions = ["HTML", "CSS", "JavaScript", "React", "Node.js"]; %>
+                        <% skillOptions.forEach(skill => { %>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="skills"
+                                    value="<%= skill %>"
+                                    <%= (formData.skills || []).includes(skill) ? "checked" : "" %>
+                                >
+                                <%= skill %>
+                            </label>
+                        <% }) %>
+                    </div>
+                    <small id="skillsError" class="field-error"></small>
+                </div>
+
+                <div class="consent">
+                    <label>
+                        <input type="checkbox" id="consent" name="consent" value="yes"
+                            <%= formData.consent === "yes" ? "checked" : "" %>>
+                        I confirm that the information provided is correct.
+                    </label>
+                    <small id="consentError" class="field-error"></small>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Form</button>
+                <button type="reset" class="reset-btn" onclick="setTimeout(resetMessages, 0)">Clear Form</button>
+
+            </form>
+
+            <footer>
+                <p>ConnectSpace &copy; 2026 | Cognifyz Internship Task 2</p>
+                <a href="/submissions">View Temporary Submissions</a>
+            </footer>
+        </section>
+    </main>
+
+    <!-- Inline JavaScript: Client-side form validation -->
+    <script>
+        function showError(id, message) {
+            document.getElementById(id).textContent = message;
+        }
+
+        function validateName() {
+            const name = document.getElementById("fullName").value.trim();
+            const valid = name.length >= 3 && name.length <= 50;
+            showError("nameError", valid || name === "" ? "" : "Name must contain 3-50 characters.");
+            return valid;
+        }
+
+        function validateEmail() {
+            const email = document.getElementById("email").value.trim();
+            const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            showError("emailError", valid || email === "" ? "" : "Enter a valid email address.");
+            return valid;
+        }
+
+        function validatePhone() {
+            const phone = document.getElementById("phone").value.trim();
+            const valid = /^[0-9]{10}$/.test(phone);
+            showError("phoneError", valid || phone === "" ? "" : "Enter exactly 10 digits.");
+            return valid;
+        }
+
+        function validateMessage() {
+            const message = document.getElementById("message").value.trim();
+            const valid = message.length >= 10 && message.length <= 500;
+            showError("messageError", valid || message === "" ? "" : "Message must contain 10-500 characters.");
+            return valid;
+        }
+
+        function updateCharacterCount() {
+            const length = document.getElementById("message").value.length;
+            document.getElementById("charCount").textContent = length + " / 500 characters";
+        }
+
+        function validateForm() {
+            let valid = true;
+
+            if (!validateName()) valid = false;
+            if (!validateEmail()) valid = false;
+            if (!validatePhone()) valid = false;
+            if (!validateMessage()) valid = false;
+
+            const subject = document.getElementById("subject").value;
+            showError("subjectError", subject ? "" : "Please select a subject.");
+            if (!subject) valid = false;
+
+            const contact = document.querySelector('input[name="contactMethod"]:checked');
+            showError("contactError", contact ? "" : "Select a contact method.");
+            if (!contact) valid = false;
+
+            const selectedSkills = document.querySelectorAll('input[name="skills"]:checked');
+            showError("skillsError", selectedSkills.length ? "" : "Select at least one skill.");
+            if (!selectedSkills.length) valid = false;
+
+            const consent = document.getElementById("consent").checked;
+            showError("consentError", consent ? "" : "Please confirm your information.");
+            if (!consent) valid = false;
+
+            return valid;
+        }
+
+        function resetMessages() {
+            document.querySelectorAll(".field-error").forEach(element => {
+                element.textContent = "";
+            });
+            updateCharacterCount();
+        }
+
+        // Initialize character count when page loads
+        updateCharacterCount();
+    </script>
+
+</body>
+</html>

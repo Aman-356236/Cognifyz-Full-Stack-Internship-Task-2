@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stored Submissions | ConnectSpace</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="form-card">
+
+            <div class="header">
+                <h1>ConnectSpace</h1>
+                <p>Temporary Submission Records</p>
+            </div>
+
+            <div class="intro">
+                <h2>All Submissions</h2>
+                <p>Records currently stored in server memory.</p>
+            </div>
+
+            <div style="background: #eef2ff; padding: 15px; border-radius: 10px; margin-bottom: 22px;">
+                <strong>Total Records: <%= submissions.length %></strong>
+            </div>
+
+            <% if (submissions.length === 0) { %>
+
+                <div style="text-align: center; padding: 35px 10px; background: #f8fafc; border-radius: 10px;">
+                    <h3>No submissions yet</h3>
+                    <p style="color: #64748b; margin-top: 10px;">
+                        Submitted form records will appear here.
+                    </p>
+                </div>
+
+            <% } else { %>
+
+                <% submissions.forEach(item => { %>
+
+                    <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 18px;">
+
+                        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                            <h3 style="color: #4f46e5;">Submission #<%= item.id %></h3>
+                            <small style="color: #94a3b8;"><%= item.submittedAt %></small>
+                        </div>
+
+                        <p><strong>Name:</strong> <%= item.fullName %></p>
+                        <p><strong>Email:</strong> <%= item.email %></p>
+                        <p><strong>Phone:</strong> <%= item.phone %></p>
+                        <p><strong>Subject:</strong> <%= item.subject %></p>
+                        <p><strong>Contact:</strong> <%= item.contactMethod %></p>
+                        <p><strong>Skills:</strong> <%= item.skills.join(", ") %></p>
+                        <p><strong>Message:</strong> <%= item.message %></p>
+
+                    </div>
+
+                <% }) %>
+
+            <% } %>
+
+            <a href="/" style="display: block; text-align: center; background: #4f46e5; color: white; padding: 14px; border-radius: 9px; text-decoration: none; font-weight: 700;">
+                Back to Contact Form
+            </a>
+
+        </section>
+    </main>
+
+</body>
+</html>
